@@ -1,0 +1,855 @@
+/* Remove spin buttons from number input fields */
+/* Chrome, Safari, Edge */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Normalize the radio button */
+span.cell input[type="radio"] {
+    margin: 0;  /* Kills Chrome's asymmetric shifting margins completely */
+    padding: 0;  /* Removes hidden browser-specific inner padding */
+    flex-shrink: 0;  /* Prevents Safari from compressing the widget size */
+}
+
+/* Include padding and borders in declared dimensions */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 30px 10px;
+    background-color: lightgray;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+}
+
+:root {
+    --design-width: 1080px;  /* Sets global custom property to define the width of the target layout */
+    --page-scale: calc(min(1, 100vw / var(--design-width)));  /* Divides the current viewport (100vw) by the 1080px design width to calculate the scaling ratio */
+    --accent-blue: #2b7dff;  /* #0064ff */
+}
+
+.page-container {
+    width: var(--design-width);
+    position: relative;
+    transform-origin: top center;
+    transform: scale(var(--page-scale));
+}
+
+h1 {
+    position: relative;
+    margin: 0;
+    text-align: center;
+}
+
+/* Unify font size for popups, labels, selects, and inputs */
+.tooltiptext,
+.tooltiptext-button,
+.toast,
+.keyboard-shortcuts-popover,
+label,
+select,
+input {
+    font-size: 14px;
+    font-weight: normal;
+}
+
+/* Tooltip container, based on w3schools.com example */
+.tooltip {
+    position: relative;
+    display: inline-block;
+    color: inherit;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Shared popup appearance for tooltips, toasts, and the shortcuts popover */
+.tooltiptext,
+.tooltiptext-button,
+.toast,
+.keyboard-shortcuts-popover {
+    border: 2px solid gray;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    background-color: white;
+    color: inherit;
+}
+
+.tooltiptext,
+.tooltiptext-button {
+    visibility: hidden;  /* Hidden by default */
+    opacity: 0;
+    position: absolute;
+    z-index: 10;
+    font-family: inherit;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+/* h1 tooltip specific styles */
+.tooltiptext {
+    left: 50%;
+    transform: translateX(-50%);  /* Center with respect to the link text */
+    top: 110%;  /* Position below the link text */
+    width: 350px;
+    padding: 12px;
+    text-align: left;
+    line-height: 1.5;
+}
+
+/* Button tooltip specific styles */
+.tooltiptext-button {
+    width: 185px;
+    bottom: 125%;  /* Position above the button */
+    left: 50%;
+    transform: translateX(-50%);  /* Center horizontally */
+    padding: 8px;
+    text-align: center;
+    line-height: 1.3;
+    white-space: normal;  /* Allows tooltip text to wrap naturally */
+}
+
+/* Arrow pointing down for button tooltips */
+.tooltiptext-button::after {
+    content: "";
+    position: absolute;
+    top: 100%;  /* At the bottom of the tooltip */
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: white transparent transparent transparent;
+}
+
+/* Show tooltips on hover */
+.tooltip:hover .tooltiptext {  /* For h1 hover */
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s ease, visibility 0s;  /* Show immediately so the tooltip can fade in */
+}
+
+/* Wait briefly before showing button tooltips so pointer travel does not trigger them */
+button.tooltip:not(:disabled):hover .tooltiptext-button {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.5s ease 0.35s, visibility 0s linear 0.35s;
+}
+
+sup,
+sub {
+    line-height: 0;  /* Avoid extra space above/below the line */
+}
+
+h3 {
+    margin: 0 0 15px 0;
+}
+
+p {
+    margin: 5px 0;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.3;
+}
+
+.main-container {
+    display: grid;
+    grid-template-columns: 200px 500px 200px;
+    gap: 40px;
+    width: fit-content;
+    margin: 20px auto 0 auto;
+    align-items: start;
+}
+
+button {  /* Unify all button styles */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    margin: 20px 0 0 0;
+    border: 1px solid gray;
+    border-radius: 3px;
+    font-size: 16px;
+    font-weight: bold;
+    background-color: lightgrey;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+#resetButton {  /* Separate style for reset button to center it */
+    display: block;
+    margin: 20px auto 0 auto;
+}
+
+button:disabled {
+    color: #666666;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+button:not(:disabled):hover {
+    background-color: gray;
+    cursor: pointer;
+}
+
+.keyboard-shortcuts-container {
+    position: relative;
+}
+
+.keyboard-shortcuts-trigger {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+}
+
+.keyboard-shortcuts-trigger:hover {
+    background: transparent;
+}
+
+/* Size the panel to its longest one-line shortcut explanation. */
+.keyboard-shortcuts-popover {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 20;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 12px;
+    transform: translateX(-50%);
+    text-align: left;
+    line-height: 1.4;
+    opacity: 1;
+    transition: opacity 0.5s ease, display 0.5s allow-discrete;
+}
+
+.keyboard-shortcuts-popover[hidden] {
+    display: none;
+    opacity: 0;
+}
+
+/* Set the fade-in start value when the hidden popover becomes displayed */
+@starting-style {
+    .keyboard-shortcuts-popover:not([hidden]) {
+        opacity: 0;
+    }
+}
+
+.keyboard-shortcuts-title {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.keyboard-shortcuts-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px 12px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* Keep each explanation on one line; the panel width follows the longest row. */
+.keyboard-shortcuts-list li {
+    white-space: nowrap;
+}
+
+/* Style the keyboard shortcut keys (HTML <kbd> elements) */
+.keyboard-shortcuts-list kbd {
+    padding: 1px 4px;
+    border: 1px solid #999;
+    border-radius: 3px;
+    background: #f3f3f3;
+    font-family: inherit;
+    font-size: 0.9em;
+}
+
+.keyboard-shortcuts-hint {
+    margin: 10px 0 0;
+    font-size: 12px;
+}
+
+/* Make inputs fill their container, except for radio buttons */
+input:not([type="radio"]) {
+    width: 100%;
+    max-width: 100%;
+}
+
+.controls-left,
+.controls-right {
+    height: 498px;  /* Match the canvas's drawing area inside its 1px border */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.controls-left {
+    position: relative;
+    justify-content: flex-start;
+}
+
+.controls-left select {
+    width: 100%;
+    margin-top: 5px;
+    border-radius: 3px;
+    font-family: inherit;
+}
+
+.database-buttons {
+    display: flex;
+    /* left/right margin 2x15px + buttons 2x70px + gap 30px = 200px total width = container width */
+    gap: 30px;
+    margin: 0 15px 15px 15px;
+}
+
+
+.overview-wrapper {
+    margin-top: auto;
+}
+
+.overview-wrapper p {
+    font-size: 14px;
+    text-align: left;
+}
+
+#exportButton {
+    display: flex;
+    margin: 18px auto 0 auto;  /* 18px top margin to make the gap appear the same as for all other buttons with 20px margins */
+}
+
+#exportProgressLabel {
+    display: block;
+    background-image: linear-gradient(var(--accent-blue), var(--accent-blue));
+    background-repeat: no-repeat;
+    background-size: var(--export-progress, 0%) 100%;
+}
+
+.overview,
+#viewsTable .hover-overview {
+    position: relative;
+    display: block;
+    width: 93%;  /* Adjusted to 93%, so the control-left and -right headlines align */
+    aspect-ratio: 1 / 1;
+    margin-top: 12px;
+    padding: 0;
+}
+
+.overview-image,
+#viewsTable .hover-overview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 1px solid gray;
+    border-radius: 8px;
+    filter: grayscale(100%) brightness(120%);
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+#location-dot,
+.location-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: var(--accent-blue);  /* A bright blue color */
+    border: 1px solid white;  /* Adds a white border for better visibility */
+    border-radius: 50%;
+
+    /* Ensures the center of the dot sits on the target coordinate */
+    transform: translate(-50%, -50%);
+    pointer-events: none;  /* Prevents the dot from blocking mouse clicks */
+
+    /* Default initial position (centered) */
+    left: 50%;
+    top: 50%;
+}
+
+#mbCanvas {
+    background-color: black;
+    border: 1px solid gray;
+    width: 500px;  /* Canvas display size, NOT resolution */
+    height: 500px;
+    display: block;
+}
+
+.canvas-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+
+/* CSS spinner, based on https://cssloaders.github.io */
+.spinner-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.1);
+    display: none;  /* Hidden by default */
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;  /* Prevents the overlay from blocking mouse interactions */
+}
+
+.spinner-overlay.active {
+    display: flex;
+}
+
+.spinner {
+    border: 8px solid #f2f2f2;
+    border-top: 8px solid #3498db;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.color div {
+    margin-top: 10px;
+}
+
+.radio-grid {  /* 4x4 grid with labels and radio buttons */
+    display: grid;
+    grid-template-columns: 50px 40px 70px 40px;  /* Creates 4 columns with 200px total width = container width */
+    row-gap: 10px;  /* Spacing between the rows */
+    column-gap: 0;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* Base cell styling for both labels and spans/radio buttons */
+.cell {
+    display: flex;
+    align-items: center;  /* Vertically centers content inside the 16px cell height */
+    height: 16px;  /* Forces explicit, identical heights in Chrome & Safari */
+    line-height: 16px;  /* Normalizes text line-height cross-browser */
+}
+
+/* Base label styling */
+label.cell {
+    justify-content: flex-start;  /* Left-aligns the text */
+}
+
+/* Targets only the second label in each row (the 3rd column) */
+label.cell:nth-child(4n+3) {
+    padding-left: 20px;  /* Clean, cross-browser spacing from the previous radio */
+}
+
+/* Center-align radio containers */
+span.cell {
+    justify-content: center;
+}
+
+.zoom {
+    margin-top: 0;
+}
+
+.zoom div {
+    margin-top: 9px;
+}
+
+.range input,
+.zoom input {
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.zoom input {
+    margin-top: 3px;
+    border: 1px solid gray;
+    border-radius: 3px;
+}
+
+/* Show invalid zoom inputs immediately and name inputs after validation is revealed */
+.zoom input:out-of-range,
+.zoom input:invalid,
+.view-name-input.validation-visible:invalid {
+    outline: 2px solid firebrick;
+    outline-offset: 0;
+}
+
+#info {
+    display: block;
+    width: min(100%, 500px);
+    margin: 10px auto 0 auto;
+    background-color: lightyellow;
+    text-align: center;
+    font-size: 14px;
+    white-space: pre-line;  /* Preserve line breaks in update info box */
+}
+
+.toast {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 20px);
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 8px;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.toast-icon {
+    width: 30px;
+    transform: translateX(5px);
+    font-size: 30px;
+    font-weight: bold;
+    line-height: 1;
+    text-align: center;
+}
+
+.toast-message {
+    min-width: 0;
+    white-space: pre-line;  /* Preserve line breaks in toast messages */
+}
+
+.toast[hidden] {
+    display: none;
+}
+
+.toast-success .toast-icon {
+    color: forestgreen;
+}
+
+.toast-warning .toast-icon {
+    color: chocolate;
+}
+
+.toast-error .toast-icon {
+    color: firebrick;
+}
+
+/* Modal table styles */
+.modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow-y: auto;
+}
+
+/* .modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+} */
+
+#viewModal:focus {
+    outline: none;  /* Keep the focus outline off the dialog container */
+}
+
+/* Slider */
+input[type="range"] {
+    height: 20px;         /* Shrinks the tall default bounding box */
+    margin: 0;            /* Removes extra browser vertical margins */
+    vertical-align: middle;
+}
+
+/* Use one explicit keyboard focus ring instead of browser-specific defaults. */
+button:focus-visible,
+input:focus-visible,
+input[type="range"]:focus,
+select:focus-visible,
+textarea:focus-visible,
+#addNameInput:focus:not(.validation-visible) {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 0;
+}
+
+/* Keep the slider's shared focus ring tight around its control box. */
+input[type="range"]:focus {
+    border-radius: 3px;
+}
+
+.modal-content-large {
+    background-color: white;
+    padding: 20px;
+    border: 2px solid gray;
+    border-radius: 8px;
+    width: 980px;
+    position: fixed;
+    left: 50%;
+    /* Scale the top offset with the page scale so the modal keeps the same visual vertical position relative to the scaled page content. */
+    top: calc(100px * var(--page-scale));
+    transform-origin: top center;
+    transform: translateX(-50%) scale(var(--page-scale));
+    /* Pre-scale max-height so that after applying the element scale the visual height equals viewport minus top/bottom margins. */
+    max-height: calc((100vh - 100px) / var(--page-scale));  /* Scrollable: full viewport minus top space */
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h3 {
+    margin: 0;  /* Removes bottom margin used for other <h3> elements */
+}
+
+.modal-header .close {
+    width: auto;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 28px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.modal-header .close:hover {
+    background: transparent;
+    font-weight: bold;
+}
+
+.table-container {
+    overflow-x: auto;  /* Enables horizontal scrolling if table exceeds container width */
+}
+
+#viewsTable {
+    width: 100%;
+    table-layout: fixed;  /* Ensures fixed column widths */
+    border-collapse: collapse;  /* Collapses borders for a cleaner look */
+    margin-bottom: 25px;  /* To allow the hover-overview image for the last table row to be fully visible without being cut off */
+}
+
+#viewsTable th {
+    background-color: lightgray;
+    font-weight: bold;
+}
+
+/* Zebra striping for better readability */
+#viewsTable tbody tr:nth-child(even) {
+    background-color: #f0f0f0;  /* A very subtle off-white/gray */
+}
+
+#viewsTable tbody tr.pending-delete td:not(:last-child) {  /* Dim data, keep Undo button active */
+    opacity: 0.45;
+}
+
+/* Make the Name column wider than the rest */
+#viewsTable th:nth-child(1),
+#viewsTable td:nth-child(1) {
+    width: 15%;  /* 15% of the table width */
+}
+
+/* Core cell styles for header and data cells */
+#viewsTable th,
+#viewsTable td {
+    position: relative;  /* Anchor for the position:absolute tooltip */
+    height: 35px;
+    border: 1px solid gray;
+    padding: 4px;
+    font-size: 14px;
+    text-align: center;
+    vertical-align: middle;
+    overflow: hidden;  /* Hides overflow content */
+    text-overflow: ellipsis;  /* Adds "..." for overflowed text */
+    white-space: nowrap;  /* Prevents text from wrapping to multiple lines */
+}
+
+/* Style for the input fields in the Name column */
+#viewsTable input {
+    /* SAFARI OVERRIDES */
+    -webkit-appearance: none;  /* Removes default styling in Safari */
+    appearance: none;
+    /* Restore Chrome-like input field styling */
+    width: 100%;
+    height: 24px;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 3px;
+    padding: 3px;
+
+    overflow: hidden;  /* Hides overflow content */
+    text-overflow: ellipsis;  /* Adds "..." for overflowed text */
+    white-space: nowrap;  /* Prevents text from wrapping to multiple lines */
+}
+
+/* Container inside the cr & ci cells to host the flex layout and positioning hook */
+#viewsTable td .cr-tooltip,
+#viewsTable td .ci-tooltip {
+    display: flex;  /* Used for better alignment of the <span> text */
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* Style for the cr & ci cell text (inside the tooltip <span> elements) */
+#viewsTable td .cr-tooltip span,
+#viewsTable td .ci-tooltip span {
+    display: block;  /* Flex container handles the positioning */
+    max-width: 100%;  /* Never get wider than the cell */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Allows overflow on hover only for absolute children (like the tooltip popups) */
+#viewsTable td:hover {
+    overflow: visible !important;
+}
+
+/* Display table tooltip on hover, but only if not currently editing (not focus-within) */
+#viewsTable .tooltip:hover:not(:focus-within)::after {
+    content: attr(data-title);
+    position: absolute;
+    width: max-content;
+    max-width: 500px;
+    background-color: white;
+    border: 1px solid gray;
+    border-radius: 3px;
+    padding: 3px;
+    font-size: 14px;
+    z-index: 30;
+    pointer-events: none;  /* Prevents the tooltip from blocking mouse interactions */
+    left: 0%;
+    bottom: 0%;
+}
+
+/* Adjust the vertical position of the tooltip for cr and ci cells */
+#viewsTable td .cr-tooltip::after {
+    bottom: 1px !important;
+}
+
+#viewsTable td .ci-tooltip::after {
+    bottom: 1px !important;
+    left: calc(-100% - 9px) !important;
+}
+
+#viewsTable .hover-overview {  /* For basic styling common with .overview */
+    display: none;
+    position: absolute;
+    width: 90px;  /* Half the size of the overview img on the main page */
+    height: 90px;
+    margin: 0;
+    z-index: 40;
+    pointer-events: none;  /* Prevent Safari from keeping the preview active and ghosting it */
+}
+
+#viewsTable td .cr-tooltip .hover-overview {
+    bottom: calc(-45px + 13px);  /* Half the img height (90px/2) minus half the tooltip container height (26px/2) */
+    left: 348px;  /* Place 4 columns to the right over table column 6 (4*88px-4px padding) */
+}
+
+#viewsTable td .ci-tooltip .hover-overview {
+    bottom: calc(-45px + 13px);
+    left: 260px;  /* Place 3 columns to the right over table column 6 (3*88px-4px padding) */
+}
+
+/* Image appears the same moment the ::after tooltip appears */
+#viewsTable .tooltip:hover .hover-overview {
+    display: block;
+}
+
+/* SAFARI FIXES */
+/* To prevent remaining ghost shadows of the image after hover ends */
+
+/* As workaround, use GPU HW acceleration with a 3D transform to force the browser to treat the image as a separate layer */
+#viewsTable .hover-overview img {  /* For basic img styling common with .overview-image */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+    will-change: transform, box-shadow;
+}
+
+/* Explicitly scrub the box-shadow to none when tooltip is not hovered */
+#viewsTable .tooltip:not(:hover) .hover-overview img {
+    box-shadow: none;
+    -webkit-transform: none;
+    transform: none;
+}
+
+.hover-overview .location-dot {
+    width: 7px;  /* Smaller size than on the main page due to smaller size of the hover-overview image */
+    height: 7px;
+}
+
+.delete-btn, .confirmation-buttons button {  /* Reduced font size for Delete and Confirmation buttons */
+    margin: 0;
+    font-size: 14px;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+}
+
+.confirmation-dialog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 380px;
+    max-width: calc((100vw - 32px) / var(--page-scale));
+    margin: 0;
+    padding: 18px 20px;
+    /* border: 4px solid firebrick; */
+    border: 2px solid gray;
+    border-radius: 8px;
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, -50%) scale(var(--page-scale));
+    transform-origin: center;
+}
+
+.confirmation-dialog p {
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: pre-line;  /* Preserve line breaks in confirmation messages */
+}
+
+.confirmation-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+#addNameDialog label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+#addNameInput {
+    display: block;
+    margin-bottom: 18px;
+    font-size: 16px;
+    border: 1px solid gray;
+    border-radius: 3px;
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Mandelbrot Set Explorer</title>
+        <link rel="icon" href="/static/mandelbrot_favicon.ico">
+        <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+
+        <link rel="stylesheet" href="/static/mandelbrot.css">
+    </head>
+
+    <body>
+        <div class="page-container">
+            <h1>
+                <!-- rel "noopener noreferrer" to prevent the new tab from controlling this page or receiving its URL as referrer data -->
+                <!-- tabindex="-1" to keep the informational title link out of sequential Tab navigation while retaining mouse access -->
+                <a href="https://en.wikipedia.org/wiki/Mandelbrot_set" target="_blank" rel="noopener noreferrer" class="tooltip" tabindex="-1">Mandelbrot Set
+                    <span class="tooltiptext">The Mandelbrot set is a famous fractal, a pattern that keeps revealing infinite detail at every zoom level. It is named after mathematician Benoit Mandelbrot and defined as the set of complex values c for which the sequence z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + c, starting with z<sub>0</sub> = 0, remains bounded. Mapping the complex plane to a canvas and coloring points by how quickly their sequences escape a chosen radius shows the beautiful complexity that can emerge from simple mathematical rules.<br>Click to learn more!</span>
+                </a> Explorer
+            </h1>
+
+            <div class="keyboard-shortcuts-container">
+                <p>
+                    Use Mouse to hover over points in the set and click to re-center.<br>
+                    Use Mouse Wheel or Arrow Down/Up to zoom in and out.<br>
+                    Alternatively, use the Zoom Settings for manual input.<br>
+                    For a list of keyboard shortcuts see <button id="keyboardShortcutsButton" class="keyboard-shortcuts-trigger" type="button">here</button>.
+                </p>
+                <div id="keyboardShortcutsPopover" class="keyboard-shortcuts-popover" hidden>
+                    <strong class="keyboard-shortcuts-title">Keyboard shortcuts</strong>
+                    <!-- Keep this list in page order: Arrow Keys, Stored Views, Image Save, Color Controls, Zoom Settings, then Reset -->
+                    <ul class="keyboard-shortcuts-list">
+                        <li><kbd>↓</kbd> Zoom in</li>
+                        <li><kbd>↑</kbd> Zoom out</li>
+                        <li><kbd>ED</kbd> Edit saved views</li>
+                        <li><kbd>AD</kbd> Add current view</li>
+                        <li><kbd>EX</kbd> Start hi-res image export</li>
+                        <li><kbd>CA</kbd> Cancel hi-res image rendering</li>
+                        <li><kbd>SA</kbd> Save rendered image as PNG</li>
+                        <li><kbd>CR</kbd> Rainbow color scheme</li>
+                        <li><kbd>CC</kbd> Custom color scheme</li>
+                        <li><kbd>CS</kbd> Smooth color plot</li>
+                        <li><kbd>CB</kbd> Bands color plot</li>
+                        <li><kbd>HF</kbd> Focus Hue Factor</li>
+                        <li><kbd>HS</kbd> Focus Hue Start</li>
+                        <li><kbd>ZR</kbd> Focus center point (real)</li>
+                        <li><kbd>ZI</kbd> Focus center point (imaginary)</li>
+                        <li><kbd>ZF</kbd> Focus Zoom Factor</li>
+                        <li><kbd>ZM</kbd> Focus Max Iteration Limit</li>
+                        <li><kbd>AP</kbd> Apply zoom settings</li>
+                        <li><kbd>RE</kbd> Reset settings</li>
+                    </ul>
+                    <p class="keyboard-shortcuts-hint">Press Esc to close.</p>
+                </div>
+            </div>
+
+            <div class="main-container">
+                <div class="controls-left">
+                    <div id="toast" class="toast" hidden></div>
+                    <div class="save-wrapper">
+                        <h3>Saved Views</h3>
+                        <div>
+                            <label for="database">Database management</label>
+                            <select id="database">
+                                <option value="">Loading...</option>
+                            </select>
+                        </div>
+                        <div class="database-buttons">
+                            <button id="editButton" class="tooltip" type="button">Edit
+                                <span class="tooltiptext-button">Check, rename or delete views in the database</span>
+                            </button>
+                            <button id="addButton" class="tooltip" type="button">Add
+                                <span class="tooltiptext-button">Add the current view and settings to the database</span>
+                            </button>
+                        </div>
+                        <div>
+                            <label id="exportProgressLabel" for="exportButton">Export view as Hi-Res image</label>
+                            <button id="exportButton" class="tooltip" type="button">
+                                <span id="exportButtonLabel">Export</span>
+                                <span id="exportButtonTooltip" class="tooltiptext-button">Export the current view as a high-resolution image</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overview-wrapper">
+                        <h3>Location Indicator</h3>
+                        <p>The blue dot tracks the view's center point relative to the set</p>
+                        <div class="overview">
+                            <img src="/static/web-app-manifest-192x192.png" alt="Mandelbrot Overview" class="overview-image">
+                            <div id="location-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <!-- Render dimensions and limits are supplied by app.py -->
+                    <canvas id="mbCanvas"
+                            width="{{ canvas_width }}"
+                            height="{{ canvas_height }}"
+                            data-min-x-mb="{{ min_x_mb }}"
+                            data-max-x-mb="{{ max_x_mb }}"
+                            data-min-y-mb="{{ min_y_mb }}"
+                            data-max-y-mb="{{ max_y_mb }}"
+                            data-c-int-max="{{ c_int_max }}"
+                            data-min-zoom-factor="{{ min_zoom_factor }}"
+                            data-max-zoom-factor="{{ max_zoom_factor }}"
+                            data-min-max-iter="{{ min_max_iter }}"
+                            data-max-max-iter="{{ max_max_iter }}"></canvas>
+                    <div id="inProgressSpinner" class="spinner-overlay">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+
+                <div class="controls-right">
+                    <div class="color">
+                        <h3>Color Controls</h3>
+                        <div class="radio-grid">
+                            <label for="rainbow" class="cell">Rainbow</label>
+                            <span class="cell"><input type="radio" id="rainbow" name="colorSet" value="rainbow" checked></span>
+                            <label for="smooth" class="cell">Smooth</label>
+                            <span class="cell"><input type="radio" id="smooth" name="colorPlot" value="smooth" checked></span>
+                            <label for="custom" class="cell">Custom</label>
+                            <span class="cell"><input type="radio" id="custom" name="colorSet" value="custom"></span>
+                            <label for="bands" class="cell">Bands</label>
+                            <span class="cell"><input type="radio" id="bands" name="colorPlot" value="bands"></span>
+                        </div>
+                        <div class="slider-group">
+                            <div class="range">
+                                <label for="hueFactor">Hue Factor:
+                                    <span id="hueFactorValue"></span>
+                                </label>
+                                <input type="range" id="hueFactor" min="1" max="50" value="10" step="1">
+                            </div>
+                            <div class="range">
+                                <label for="hueStart">Hue Start:
+                                    <span id="hueStartValue"></span>°
+                                </label>
+                                <input type="range" id="hueStart" min="0" max="360" value="0" step="1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="zoom">
+                        <h3>Zoom Settings</h3>
+                        <div>
+                            <label for="zoomCr">Center Point for Zoom (cr)</label>
+                            <input type="number" id="zoomCr" min="{{ min_x_mb }}" max="{{ max_x_mb }}" step="any" required>
+                        </div>
+                        <div>
+                            <label for="zoomCi">Center Point for Zoom (ci)</label>
+                            <input type="number" id="zoomCi" min="{{ min_y_mb }}" max="{{ max_y_mb }}" step="any" required>
+                        </div>
+                        <div>
+                            <label for="zoomFactor">Zoom Factor: <span id="zoomFactorValue">{{ min_zoom_factor }}</span></label>
+                            <input type="number" id="zoomFactor" min="{{ min_zoom_factor }}" max="{{ max_zoom_factor }}" step="any" value="{{ min_zoom_factor }}" required>
+                        </div>
+                        <div>
+                            <label for="maxIter">Max Iteration Limit: <span id="maxIterValue">{{ min_max_iter }}</span></label>
+                            <input type="number" id="maxIter" min="{{ min_max_iter }}" max="{{ max_max_iter }}" step="1" value="{{ min_max_iter }}" required>
+                        </div>
+                        <button id="applyButton" class="tooltip" type="button">Apply
+                            <span class="tooltiptext-button">Apply zoom settings and render the new image</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p id="info"></p>
+            <button id="resetButton" class="tooltip" type="button">Reset
+                <span class="tooltiptext-button">Reset settings to defaults and render the image</span>
+            </button>
+
+        </div>
+
+        <!-- Modal for viewing database entries, implemented as <dialog> -->
+        <dialog id="viewModal" class="modal" tabindex="-1">  <!-- tabindex -1 so dialog can receive focus -->
+            <div class="modal-content-large">
+                <div class="modal-header">
+                    <h3>List of Views in the Database: Check, Rename, or Delete</h3>
+                    <button id="closeViewModal" class="close" type="button">&times;</button>
+                </div>
+                <div class="table-container">
+                    <table id="viewsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Center (cr)</th>
+                                <th>Center (ci)</th>
+                                <th>Color Set</th>
+                                <th>Color Plot</th>
+                                <th>Hue Factor</th>
+                                <th>Hue Start</th>
+                                <th>Zoom</th>
+                                <th>Max Iter</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="viewsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button id="updateButton" class="modal-button" type="button">Update</button>
+                    <button id="cancelButton" class="modal-button" type="button">Cancel</button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="confirmationDialog" class="confirmation-dialog">
+            <p id="confirmationMessage"></p>
+            <div class="confirmation-buttons">
+                <button id="confirmationContinueButton" type="button">Continue</button>
+                <button id="confirmationCancelButton" type="button">Cancel</button>
+            </div>
+        </dialog>
+
+        <dialog id="addNameDialog" class="confirmation-dialog">
+            <form id="addNameForm">
+                <label for="addNameInput">Enter a name for this view:</label>
+                <input id="addNameInput" class="view-name-input" type="text" data-max-length="{{ max_view_name_length }}" required>
+                <div class="confirmation-buttons">
+                    <button type="submit">Continue</button>
+                    <button id="addNameCancelButton" type="button">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+
+        <script src="/static/mandelbrot.js"></script>
+
+    </body>
+
+</html>
