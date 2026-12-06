@@ -17,10 +17,9 @@ saved views, so it should not be exposed publicly as-is.
 
 This work is inspired by my long-time interest in fractals and the famous 
 Mandelbrot set—a pattern that keeps revealing infinite detail at every zoom 
-level. It is named after mathematician Benoit Mandelbrot and defined as the 
-set of complex values `c` for which the sequence <code>z<sub>n+1</sub> = 
-z<sub>n</sub><sup>2</sup> + c</code>, starting with <code>z<sub>0</sub> = 
-0</code>, remains bounded. Mapping the complex plane to a canvas and coloring 
+level. It is named after mathematician Benoit Mandelbrot and defined as the
+set of complex values $c$ for which the sequence $z_{n+1} = z_n^2 + c$,
+starting with $z_0 = 0$, remains bounded. Mapping the complex plane to a canvas and coloring
 points by how quickly their sequences escape a chosen radius shows the beautiful 
 complexity that can emerge from a suprisingly simple mathematical rule.
 
