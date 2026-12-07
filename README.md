@@ -4,7 +4,7 @@ Harvard CS50X Final Project<br> © Hans-Oliver Joachim, December 2026
 An interactive Mandelbrot explorer built with Flask, Web Workers, and C
 compiled to WebAssembly. Explore and recolor the fractal, save views locally, and export high-resolution images.
 
-**[Watch the video demo](https://youtu.be/JjHgFi-R0Fc)**
+**[Watch the video demo](https://youtu.be/b39hPFW914c)**
 
 ### Deployment status
 
